@@ -1,21 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { scrollToId, smoothScrollTo } from "./scroll";
 
-// Onepager: alle onderdelen staan op de homepage; de "routes" zijn ankers. Alleen huisregels is een eigen pagina.
+// De homepage is een onepager (ankers). Eigen pagina's: accommodatie (keuze en de twee verblijven) en huisregels.
 export const ROUTES = {
   home: "/",
-  accommodation: "/#het-huis",
+  accommodation: "/accommodatie",
+  stay2: "/accommodatie/huis-voor-2",
+  stay4: "/accommodatie/huis-voor-4",
   wellness: "/#wellness",
   surroundings: "/#omgeving",
-  availability: "/#boeken",
+  /** Boeken begint altijd met de keuze tussen het huis voor 2 en 4 */
+  availability: "/accommodatie",
   reviews: "/#reviews",
   contact: "/#contact",
   houseRules: "/huisregels",
 } as const;
 
-/** Oude adressen (losse pagina's) sturen door naar hun sectie op de homepage. */
+/** Oude adressen (losse pagina's) sturen door naar hun sectie of naar de accommodatiepagina. */
 export const LEGACY_PATHS: Record<string, string> = {
-  "/accommodatie": ROUTES.accommodation,
   "/wellness": ROUTES.wellness,
   "/omgeving": ROUTES.surroundings,
   "/boeken": ROUTES.availability,

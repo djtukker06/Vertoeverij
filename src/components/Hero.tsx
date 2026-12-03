@@ -3,10 +3,10 @@ import { SiteHeader } from "./SiteHeader";
 import { HeroBackground } from "./HeroBackground";
 import { BookingBar } from "./BookingBar";
 
-// Uit de aangeleverde teksten: huis voor vier, twee slaapkamers met eigen badkamer, privé wellness.
+// Homepage noemt de twee boekvormen (huis voor 2 of 4) bewust niet; die keuze staat op /accommodatie.
 const FACTS = [
-  { value: "4", label: "personen" },
-  { value: "2", label: "slaapkamers" },
+  { value: "Max 4", label: "personen" },
+  { value: "Eigen", label: "terras" },
   { value: "Privé", label: "wellness" },
 ];
 

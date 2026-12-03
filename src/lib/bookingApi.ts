@@ -1,6 +1,8 @@
 import { CONFIG } from "./config";
 
 export type BookingRequest = {
+  /** Huis voor 2 of huis voor 4 (zelfde huis, één agenda) */
+  stay: 2 | 4;
   arrive: string; // JJJJ-MM-DD
   leave: string;
   adults: number;

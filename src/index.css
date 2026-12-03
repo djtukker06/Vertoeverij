@@ -41,6 +41,14 @@
   font-synthesis: none;
 }
 
+/* Feedback eigenaar: de koppen zijn te dun op de telefoon. Higuen heeft maar één snede, dus op mobiel een
+   haarfijne omlijning in de tekstkleur. TODO: vervalt zodra het definitieve (dikkere) koppenfont er is. */
+@media (max-width: 767.98px) {
+  .font-display {
+    -webkit-text-stroke: 0.016em currentColor;
+  }
+}
+
 /* Player komt zacht in beeld boven de statische foto */
 @media (prefers-reduced-motion: no-preference) {
   .hero-fade-in {
@@ -195,4 +203,15 @@ body {
 .hl-wrap {
   width: min(100%, 85vw);
   margin-inline: auto;
+}
+
+/* Wellness boeken: dialoog komt rustig op */
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.hl-dialog[open] { animation: dialog-in 0.45s var(--ease-out-soft) both; }
+.hl-dialog::backdrop { background: rgb(12 20 15 / 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+@media (prefers-reduced-motion: reduce) {
+  .hl-dialog[open] { animation: none; }
 }

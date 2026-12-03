@@ -1,60 +1,143 @@
 import { asset } from "./config";
 
+const a = (name: string) => asset(`/foto/accommodatie/${name}.webp`);
+
 // Inhoud uit de aangeleverde teksten en Booking.com. Foto's zijn de oude foto's van Booking.com.
 // TODO: klantdata. Vervangen door de nieuwe foto's van Marith (public/foto/accommodatie/).
 
+// Homepage: het huis in het algemeen, zonder de twee boekvormen te noemen. De keuze staat op /accommodatie.
 export const HOUSE_FACTS: { value: string; label: string; note?: string }[] = [
-  { value: "2", label: "slaapkamers" },
-  { value: "2", label: "badkamers" },
-  { value: "4", label: "personen" },
+  { value: "Max 4", label: "personen" },
   { value: "Eigen", label: "terras" },
   { value: "Privé", label: "wellness", note: "(optioneel)" },
 ];
 
 export type Room = { key: string; title: string; text: string; image: string; alt: string };
 
-const a = (name: string) => asset(`/foto/accommodatie/${name}.webp`);
+// TODO: klantdata. Welke slaapkamer en badkamer bij het huis voor 2 horen is een aanname (slaapkamer-2 en
+// badkamer-2); bevestigen met de eigenaar en vervangen door de nieuwe foto's.
+const LIVING: Room = {
+  key: "woonkamer",
+  title: "Woonkamer",
+  text: "Gezellig ingericht, met tuindeuren die direct op het terras uitkomen.",
+  image: a("woonkamer-2"),
+  alt: "Woonkamer met bank, fauteuils en televisie",
+};
+// TODO: klantdata. Er is nog geen foto van de keuken (staat op de fotolijst); tot die tijd het terras.
+const TERRACE: Room = {
+  key: "terras",
+  title: "Terras",
+  text: "Je eigen terras met tuinset en vrij uitzicht over de weilanden.",
+  image: a("terras"),
+  alt: "Terras met tuinset en vrij uitzicht over de weilanden",
+};
+const BEDROOM: Room = {
+  key: "slaapkamer",
+  title: "Slaapkamer",
+  text: "Ruim tweepersoonsbed en een eigen badkamer met toilet.",
+  image: a("slaapkamer-2"),
+  alt: "Slaapkamer met tweepersoonsbed, nachtkastjes en sfeerverlichting",
+};
+const BATHROOM: Room = {
+  key: "badkamer",
+  title: "Badkamer",
+  text: "Inloopdouche, wastafel en toilet, direct naast de slaapkamer.",
+  image: a("badkamer-2"),
+  alt: "Badkamer met inloopdouche, wastafelmeubel en toilet",
+};
 
-// Volgorde = volgorde in de fotorij: eerst de leefruimtes, dan slapen en badkamers.
-export const ROOMS: Room[] = [
-  {
-    key: "woonkamer",
-    title: "Woonkamer",
-    text: "Gezellig ingericht, met tuindeuren die direct op het terras uitkomen.",
-    image: a("woonkamer-2"),
-    alt: "Woonkamer met bank, fauteuils en televisie",
-  },
-  // TODO: klantdata. Er is nog geen foto van de keuken (staat op de fotolijst voor Marith); tot die tijd het terras.
-  {
-    key: "terras",
-    title: "Terras",
-    text: "Je eigen terras met tuinset en vrij uitzicht over de weilanden.",
-    image: a("terras"),
-    alt: "Terras met tuinset en vrij uitzicht over de weilanden",
-  },
-  {
-    key: "slaapkamer-1",
-    title: "Eerste slaapkamer",
-    text: "Ruim tweepersoonsbed en een eigen badkamer met toilet.",
-    image: a("slaapkamer-1"),
-    alt: "Slaapkamer met tweepersoonsbed en sfeerverlichting",
-  },
+/** Ruimtes van het huis voor 2. Ook de fotorij op de homepage: daar staan alleen foto's van het huis voor 2. */
+export const ROOMS: Room[] = [LIVING, TERRACE, BEDROOM, BATHROOM];
+
+/** Ruimte op de pagina van een verblijf: foto, naam en wat je er vindt. */
+export type StayRoom = Room & { items: string[] };
+
+// TODO: klantdata. Wat er per ruimte staat komt uit de aangeleverde teksten en de foto's; laten nalopen.
+const LIVING_ITEMS = ["Bank, fauteuils en televisie", "Volledig uitgeruste keuken", "Tuindeuren naar het terras"];
+const TERRACE_ITEMS = ["Tuinset op je eigen terras", "Uitzicht over de weilanden", "Buitenhaard en barbecue"];
+const BATH_ITEMS = ["Inloopdouche", "Wastafel", "Toilet"];
+
+const STAY_ROOMS_2: StayRoom[] = [
+  { ...LIVING, title: "Woonkamer en keuken", items: LIVING_ITEMS },
+  { ...TERRACE, title: "Terras en tuin", items: TERRACE_ITEMS },
+  { ...BEDROOM, items: ["Ruim tweepersoonsbed", "Eigen badkamer ernaast", "Kinderbedje op verzoek"] },
+  { ...BATHROOM, items: BATH_ITEMS },
+];
+
+/** Huis voor 4: dezelfde leefruimtes, plus de tweede slaapkamer en badkamer. */
+const STAY_ROOMS_4: StayRoom[] = [
+  { ...LIVING, title: "Woonkamer en keuken", image: a("woonkamer-3"), alt: "Lichte woonkamer met bank, fauteuils, salontafel en een eiken buffetkast", items: LIVING_ITEMS },
+  { ...TERRACE, title: "Terras en tuin", image: a("terras-huis"), alt: "Het huis met het terras en de tuinset in de zon", items: TERRACE_ITEMS },
+  { ...BEDROOM, key: "slaapkamer-1", title: "Eerste slaapkamer", items: ["Ruim tweepersoonsbed", "Eigen badkamer", "Kinderbedje op verzoek"] },
   {
     key: "slaapkamer-2",
     title: "Tweede slaapkamer",
-    text: "Onder het schuine dak, ook met een eigen badkamer.",
+    text: "Onder het schuine dak, met twee bedden en ook een eigen badkamer.",
     image: a("slaapkamer-3"),
-    alt: "Tweede slaapkamer met tweepersoonsbed onder het schuine dak",
+    alt: "Tweede slaapkamer met twee bedden onder het schuine dak",
+    items: ["Twee bedden", "Onder het schuine dak", "Eigen badkamer"],
   },
-  {
-    key: "badkamer",
-    title: "Badkamers",
-    text: "Twee badkamers met inloopdouche, wastafel en toilet.",
-    // Breedste badkamerfoto: inloopdouche, wastafelmeubel en toilet in één beeld
-    image: a("badkamer-2"),
-    alt: "Badkamer met inloopdouche, wastafelmeubel en toilet",
-  },
+  { ...BATHROOM, title: "Twee badkamers", items: ["Bij elke slaapkamer een badkamer", "Inloopdouche en wastafel", "Toilet"] },
 ];
+
+// Eén huis, twee manieren van boeken. Bij het huis voor 2 zijn de tweede slaapkamer en badkamer op slot.
+// Beide delen één agenda en zijn dus nooit tegelijk te boeken. De keuze staat alleen op /accommodatie.
+export type StayOption = {
+  stay: 2 | 4;
+  title: string;
+  /** Uitnodigende zin in het keuzevlak en de paginakop */
+  lead: string;
+  /** Kerncijfers, groot weergegeven zoals in de home-hero */
+  facts: { value: string; label: string }[];
+  /** Voor wie dit verblijf is, klein boven de naam */
+  audience: string;
+  /** Kop en intro van de sectie met de ruimtes */
+  roomsTitle: string;
+  roomsText: string;
+  /** Regel over wat er dicht is of extra kan */
+  note: string;
+  /** Dezelfde regel, kort, voor in het keuzevlak */
+  noteShort: string;
+  image: string;
+  rooms: StayRoom[];
+};
+
+export const STAYS: Record<2 | 4, StayOption> = {
+  2: {
+    stay: 2,
+    title: "Huis voor 2",
+    audience: "Met z'n tweeën",
+    lead: "Met z'n tweeën in alle rust. Woonkamer, keuken en terras zijn helemaal van jullie.",
+    facts: [
+      { value: "1", label: "slaapkamer" },
+      { value: "1", label: "badkamer" },
+      { value: "2", label: "personen" },
+    ],
+    note: "De tweede slaapkamer en badkamer zijn op slot. Er verblijft verder niemand.",
+    noteShort: "Tweede slaapkamer en badkamer op slot",
+    image: a("slaapkamer-1"),
+    rooms: STAY_ROOMS_2,
+    roomsTitle: "Wat je met z'n tweeën gebruikt",
+    roomsText: "De tweede slaapkamer en badkamer zijn op slot. Er verblijft verder niemand in het huis.",
+  },
+  4: {
+    stay: 4,
+    title: "Huis voor 4",
+    audience: "Met 3 of 4 personen",
+    lead: "Het hele huis open, voor gezin, vrienden of collega's. Ieder een eigen slaapkamer en badkamer.",
+    facts: [
+      { value: "2", label: "slaapkamers" },
+      { value: "2", label: "badkamers" },
+      { value: "4", label: "personen" },
+    ],
+    note: "Met 2 of 3 personen kan ook, met korting. Handig als je ieder een eigen slaapkamer wilt.",
+    noteShort: "Ook met 2 of 3 personen, met korting",
+    image: a("terras-huis"),
+    rooms: STAY_ROOMS_4,
+    roomsTitle: "Het hele huis is open",
+    roomsText: "Twee slaapkamers, elk met een eigen badkamer. Met 2 of 3 personen kan ook, met korting.",
+  },
+};
 
 // Per groep één foto die in de sectie meewisselt. TODO: klantdata, vervangen door de foto's van Marith.
 export type AmenityGroup = { title: string; items: string[]; image: string; alt: string };
@@ -68,9 +151,9 @@ export const AMENITIES: AmenityGroup[] = [
   },
   {
     title: "Slapen",
-    items: ["Twee ruime slaapkamers", "Elke slaapkamer een eigen badkamer", "Met z'n tweeën ook één slaapkamer", "Kinderbedje op verzoek (0 tot 3 jaar)"],
-    image: a("slaapkamer-4"),
-    alt: "Slaapkamer met tweepersoonsbed en twee ramen met uitzicht op het weiland",
+    items: ["Ruime slaapkamers", "Elke slaapkamer een eigen badkamer", "Geschikt voor maximaal 4 personen", "Kinderbedje op verzoek (0 tot 3 jaar)"],
+    image: a("badkamer-wastafel"),
+    alt: "Wastafel in de badkamer, met doorkijk naar het bed in de slaapkamer",
   },
   {
     title: "Buiten",
@@ -106,9 +189,10 @@ export const WELLNESS = {
     "De wellness is een fijne aanvulling op je verblijf, maar is ook los te boeken. Even ontspannen na een wandeling of fietstocht, of omdat je zin hebt in wat rust.",
     "Geen drukte, geen andere gasten. Een moment voor jezelf.",
   ],
+  // De drie onderdelen: elk met een eigen foto die de hele kaart vult zodra je het onderdeel kiest
   facts: [
-    { value: "Sauna", label: "om op te warmen" },
-    { value: "Turks stoombad", label: "vochtige warmte" },
-    { value: "Jacuzzi", label: "bruisend water" },
+    { value: "Sauna", label: "Opwarmen tussen het hout", image: asset("/foto/wellness/samen.webp"), alt: "Twee gasten in badjas in de sauna", position: "50% 25%" },
+    { value: "Turks stoombad", label: "Zachte, vochtige warmte", image: asset("/foto/wellness/sauna-glas.webp"), alt: "Stoomruimte achter een glazen deur", position: "50% 50%" },
+    { value: "Jacuzzi", label: "Bruisend water om in weg te zakken", image: asset("/foto/wellness/jacuzzi.webp"), alt: "Jacuzzi met warm licht", position: "50% 60%" },
   ],
 };

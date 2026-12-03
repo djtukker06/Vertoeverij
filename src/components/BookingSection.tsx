@@ -5,14 +5,14 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CalendarBlank, Check, CheckCircle, IdentificationCard, UsersThree, type Icon } from "@phosphor-icons/react";
 import { RangeCalendar } from "./booking/RangeCalendar";
 import { Stepper } from "./booking/Stepper";
-import { BOOKING_SECTION_ID, MAX_GUESTS, MAX_PETS, useBooking, type BookingStep } from "../lib/booking";
+import { BOOKING_SECTION_ID, MAX_GUESTS, STAY2_MAX, STAY_LABEL, useBooking, type BookingStep } from "../lib/booking";
 import { CHECK_IN, CHECK_OUT, MIN_NIGHTS, latestDeparture } from "../lib/availability";
-import { RATES, formatEuro, lowestRate, quote, type Quote } from "../lib/pricing";
+import { RATES, formatEuro, lowestRate, quote, stay4Discount, type Quote, type Stay } from "../lib/pricing";
 import { BRAND_NAME } from "./Logo";
 import { scrollToElement, scrollToId } from "../lib/scroll";
 import { TEXT } from "../lib/content";
 import { SectionHeading } from "./page/SectionHeading";
-import { ROUTES } from "../lib/router";
+import { Link, ROUTES } from "../lib/router";
 import { submitBookingRequest } from "../lib/bookingApi";
 
 const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -23,7 +23,8 @@ const dayFmt = new Intl.DateTimeFormat("nl-NL", { weekday: "short", day: "numeri
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const guestsLabel = (adults: number, children: number) =>
   [plural(adults, "volwassene", "volwassenen"), children > 0 ? plural(children, "kind", "kinderen") : null].filter(Boolean).join(", ");
-const petsLabel = (pets: number) => (pets === 0 ? "Geen huisdieren" : plural(pets, "huisdier", "huisdieren"));
+const petsLabel = (pets: number) => (pets === 0 ? "Geen hond" : plural(pets, "hond", "honden"));
+const STAY_ROOMS: Record<Stay, string> = { 2: "1 slaapkamer, 1 badkamer", 4: "2 slaapkamers, 2 badkamers" };
 
 type Details = { name: string; email: string; phone: string; note: string; agree: boolean };
 type DetailErrors = Partial<Record<"name" | "email" | "phone" | "agree", string>>;
@@ -39,7 +40,10 @@ function validate(d: Details): DetailErrors {
 
 export function BookingSection() {
   const reduce = useReducedMotion();
-  const { arrive, leave, adults, children, pets, wellness, step, setArrive, setLeave, setAdults, setChildren, setPets, setWellness, setStep } = useBooking();
+  const { stay, arrive, leave, adults, children, pets, wellness, step, setArrive, setLeave, setAdults, setChildren, setPets, setWellness, setStep } = useBooking();
+  // Het verblijf volgt de pagina (huis voor 2 of 4); het huis voor 2 is voor maximaal twee personen.
+  const maxGuests = stay === 2 ? STAY2_MAX : MAX_GUESTS;
+  const maxReason = stay === 2 ? `Het huis voor 2 is voor maximaal ${STAY2_MAX} personen` : `Het huis is geschikt voor maximaal ${MAX_GUESTS} personen`;
   const [details, setDetails] = useState<Details>({ name: "", email: "", phone: "", note: "", agree: false });
   const [errors, setErrors] = useState<DetailErrors>({});
   const [sending, setSending] = useState(false);
@@ -50,7 +54,7 @@ export function BookingSection() {
   const datesDone = !!arrive && !!leave;
   // Stap 2 en 3 kunnen pas als de data compleet zijn (ook als de stap van buitenaf gezet wordt)
   const activeStep: BookingStep = datesDone ? step : 1;
-  const q = datesDone ? quote(arrive, leave, adults + children, pets, wellness) : null;
+  const q = datesDone ? quote(arrive, leave, stay, adults + children, pets, wellness) : null;
 
   // Stap waar we naartoe scrollen zodra het openklappen klaar is.
   // Eerder scrollen gaat mis: de vorige stap klapt dan nog in en alles schuift daarna honderden pixels omhoog.
@@ -90,6 +94,7 @@ export function BookingSection() {
     setSendError("");
     try {
       await submitBookingRequest({
+        stay,
         arrive: toIso(arrive!),
         leave: toIso(leave!),
         adults,
@@ -124,10 +129,10 @@ export function BookingSection() {
     <section
       id={BOOKING_SECTION_ID}
       aria-labelledby="boeken-titel"
-      className="scroll-mt-[var(--hl-section-y)] px-[1.875rem] hl-sy text-forest-950 md:px-12"
+      className="scroll-mt-[var(--hl-section-y)] px-[1.875rem] hl-sb text-forest-950 md:px-12"
     >
       <div className="hl-wrap">
-      <SectionHeading align="center" id="boeken-titel" eyebrow="Reserveren" title={TEXT.bookingTitle} text={TEXT.bookingIntro} />
+      <SectionHeading align="center" id="boeken-titel" eyebrow={`${STAY_LABEL[stay]} reserveren`} title={TEXT.bookingTitle} text={TEXT.bookingIntro} />
 
       <div className="mt-10 grid grid-cols-1 gap-4 md:mt-12 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-6">
         <div className="flex flex-col gap-3">
@@ -162,7 +167,7 @@ export function BookingSection() {
                 icon={UsersThree}
                 title="Met wie kom je?"
                 state={stateOf(2)}
-                summary={[guestsLabel(adults, children), petsLabel(pets).toLowerCase(), wellness ? "met privé wellness" : null].filter(Boolean).join(", ")}
+                summary={[guestsLabel(adults, children), pets > 0 ? "met hond" : null, wellness ? "met privé wellness" : null].filter(Boolean).join(", ")}
                 onEdit={() => goTo(2)}
                 onOpened={() => onPanelOpened(2)}
               >
@@ -172,8 +177,8 @@ export function BookingSection() {
                     hint="18 jaar en ouder"
                     value={adults}
                     min={1}
-                    max={MAX_GUESTS - children}
-                    maxReason={`Het huis is geschikt voor maximaal ${MAX_GUESTS} personen`}
+                    max={maxGuests - children}
+                    maxReason={maxReason}
                     onChange={setAdults}
                   />
                   <Stepper
@@ -181,30 +186,36 @@ export function BookingSection() {
                     hint="Tot 18 jaar"
                     value={children}
                     min={0}
-                    max={MAX_GUESTS - adults}
-                    maxReason={`Het huis is geschikt voor maximaal ${MAX_GUESTS} personen`}
+                    max={maxGuests - adults}
+                    maxReason={maxReason}
                     onChange={setChildren}
                   />
-                  <Stepper
-                    label="Huisdieren"
-                    hint={`Op verzoek, ${formatEuro(RATES.petPerStay)} per verblijf`}
-                    value={pets}
-                    min={0}
-                    max={MAX_PETS}
-                    maxReason={`Maximaal ${MAX_PETS} huisdier`}
-                    onChange={setPets}
-                  />
+                  <StayNote stay={stay} guests={adults + children} />
                   {/* Privé wellness bij het verblijf (brandbook: samen of los te boeken) */}
                   <label className="flex cursor-pointer items-center justify-between gap-4 py-4">
                     <span>
                       <span className="block text-sm font-medium">Privé wellness erbij</span>
                       <span className="mt-0.5 block text-[0.8125rem] text-forest-950/55">
-                        Sauna, jacuzzi en stoombad, {formatEuro(RATES.wellnessPerStay)} per tijdslot. Tijd kiezen we samen met je.
+                        Sauna, jacuzzi en stoombad, een blok van 2,5 uur. {formatEuro(RATES.wellnessBase)} voor twee personen, {formatEuro(RATES.wellnessExtraPerson)} per extra
+                        persoon. De tijd kiezen we samen met je.
                       </span>
                     </span>
                     <input type="checkbox" checked={wellness} onChange={(e) => setWellness(e.target.checked)} className="size-5 shrink-0 cursor-pointer accent-forest-950" />
                   </label>
                 </div>
+                {/* Hond mag, maar bewust klein: gasten moeten niet het gevoel krijgen dat er steeds honden zijn */}
+                <label className="mt-1 flex cursor-pointer items-start gap-2.5 text-[0.8125rem] text-forest-950/60">
+                  <input
+                    type="checkbox"
+                    checked={pets > 0}
+                    onChange={(e) => setPets(e.target.checked ? 1 : 0)}
+                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-forest-950"
+                  />
+                  <span>
+                    Ik neem een hond mee ({formatEuro(RATES.petFirstNight)} de eerste nacht, {formatEuro(RATES.petExtraNight)} per extra nacht). Meer honden? Zet
+                    het bij je opmerking.
+                  </span>
+                </label>
                 <StepFooter q={q} label="Verder" onClick={() => goTo(3)} />
               </Panel>
 
@@ -245,7 +256,7 @@ export function BookingSection() {
           )}
         </div>
 
-        <Summary arrive={arrive} leave={leave} adults={adults} children={children} pets={pets} wellness={wellness} q={q} />
+        <Summary stay={stay} arrive={arrive} leave={leave} adults={adults} children={children} pets={pets} wellness={wellness} q={q} />
       </div>
       </div>
     </section>
@@ -338,6 +349,38 @@ function Panel({
   );
 }
 
+/** Uitleg in stap 2: met meer gasten naar het huis voor 4, korting bij minder gasten, of terug naar het huis voor 2. */
+function StayNote({ stay, guests }: { stay: Stay; guests: number }) {
+  const link = "font-medium text-forest-950 underline decoration-forest-950/25 underline-offset-4 hover:decoration-forest-950";
+  if (stay === 2) {
+    return (
+      <p className="py-4 text-[0.8125rem] leading-[1.55] text-forest-950/60">
+        Met 3 of 4 personen?{" "}
+        <Link href={`${ROUTES.stay4}#${BOOKING_SECTION_ID}`} className={link}>
+          Bekijk het huis voor 4
+        </Link>
+        . Je data blijven staan.
+      </p>
+    );
+  }
+  const discount = Math.round(stay4Discount(guests) * 100);
+  return (
+    <div aria-live="polite" className="py-4 text-[0.8125rem] leading-[1.55] text-forest-950/70">
+      {discount > 0 && <p className="rounded-xl bg-forest-950/[0.04] p-3.5">Omdat jullie met {guests} zijn, krijg je {discount}% korting op het huis voor 4.</p>}
+      {guests <= STAY2_MAX && (
+        <p className={`text-forest-950/60 ${discount > 0 ? "mt-2" : ""}`}>
+          Geen tweede slaapkamer nodig?{" "}
+          <Link href={`${ROUTES.stay2}#${BOOKING_SECTION_ID}`} className={link}>
+            Bekijk het huis voor 2
+          </Link>
+          . Je data blijven staan.
+        </p>
+      )}
+      {discount === 0 && guests > STAY2_MAX && <p className="text-forest-950/60">Het hele huis is voor jullie.</p>}
+    </div>
+  );
+}
+
 function DatesStep({
   arrive,
   leave,
@@ -351,7 +394,7 @@ function DatesStep({
 }) {
   const lastDeparture = arrive && !leave ? latestDeparture(arrive) : null;
   const message = !arrive
-    ? `Kies je aankomstdag. Je blijft minimaal ${MIN_NIGHTS} nachten.`
+    ? `Kies je aankomstdag. Je blijft minimaal ${plural(MIN_NIGHTS, "nacht", "nachten")}.`
     : !leave
       ? `Kies je vertrekdag, uiterlijk ${dayFmt.format(lastDeparture!)}.`
       : `${dayFmt.format(arrive)} tot ${dayFmt.format(leave)}`;
@@ -564,6 +607,7 @@ function DetailsForm({
 /* ---------- Overzicht en bevestiging ---------- */
 
 function Summary({
+  stay,
   arrive,
   leave,
   adults,
@@ -572,6 +616,7 @@ function Summary({
   wellness,
   q,
 }: {
+  stay: Stay;
   arrive: Date | null;
   leave: Date | null;
   adults: number;
@@ -583,28 +628,34 @@ function Summary({
   return (
     <aside aria-label="Overzicht van je boeking" className="rounded-[20px] border border-forest-950/8 bg-[var(--panel)] p-5 lg:sticky lg:top-6 md:p-6">
       <div className="flex items-center gap-4">
-        <img src={asset("/foto/accommodatie/slaapkamer-1.webp")} alt="" width={1024} height={683} loading="lazy" className="size-16 shrink-0 rounded-xl object-cover" />
+        <img src={asset("/foto/accommodatie/slaapkamer-2.webp")} alt="" width={1024} height={683} loading="lazy" className="size-16 shrink-0 rounded-xl object-cover" />
         <div>
           <p className="font-display text-lg font-medium tracking-[-0.03em]">{BRAND_NAME}</p>
           <p className="text-[0.8125rem] text-forest-950/60">
-            {TEXT.bookingHouse}, max. {MAX_GUESTS} personen
+            {STAY_LABEL[stay]}, {STAY_ROOMS[stay]}
           </p>
         </div>
       </div>
 
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-forest-950/8 pt-5 text-sm">
+        <SummaryItem label="Verblijf" value={STAY_LABEL[stay]} />
+        <SummaryItem label="Gasten" value={guestsLabel(adults, children)} />
         <SummaryItem label="Aankomst" value={arrive ? `${dayFmt.format(arrive)}, vanaf ${CHECK_IN}` : "Nog kiezen"} muted={!arrive} />
         <SummaryItem label="Vertrek" value={leave ? `${dayFmt.format(leave)}, voor ${CHECK_OUT}` : "Nog kiezen"} muted={!leave} />
-        <SummaryItem label="Gasten" value={guestsLabel(adults, children)} />
-        <SummaryItem label="Huisdieren" value={petsLabel(pets)} />
         <SummaryItem label="Wellness" value={wellness ? "Privé wellness erbij" : "Niet gekozen"} muted={!wellness} />
+        {pets > 0 && <SummaryItem label="Hond" value={petsLabel(pets)} />}
       </dl>
 
       <div className="mt-5 border-t border-forest-950/8 pt-5">
         {q ? (
           <>
             <dl className="flex flex-col gap-2.5 text-sm">
-              <PriceRow label={`Verblijf, ${plural(q.nights, "nacht", "nachten")}`} value={q.lodging} />
+              <PriceRow label={`${STAY_LABEL[stay]}, ${plural(q.nights, "nacht", "nachten")}`} value={q.lodging} />
+              {q.discount > 0 && (
+                <p className="-mt-1.5 text-[0.8125rem] text-forest-700">
+                  Inclusief {formatEuro(q.discount)} korting, jullie zijn met {adults + children}
+                </p>
+              )}
               <PriceRow label="Schoonmaak" value={q.cleaning} />
               <PriceRow label="Toeristenbelasting" value={q.touristTax} />
               {q.pets > 0 && <PriceRow label={petsLabel(pets)} value={q.pets} />}
@@ -624,8 +675,10 @@ function Summary({
         ) : (
           <div>
             <p className="text-sm">
-              <span className="text-forest-950/60">Vanaf </span>
-              <span className="font-display text-2xl font-medium tracking-[-0.03em]">{formatEuro(lowestRate)}</span>
+              <span className="text-forest-950/60">{STAY_LABEL[stay]} vanaf </span>
+              <span className="font-display text-2xl font-medium tracking-[-0.03em]">
+                {formatEuro(stay === 2 ? lowestRate : Math.round(lowestRate * RATES.stay4Factor * (1 - stay4Discount(adults + children))))}
+              </span>
               <span className="text-forest-950/60"> per nacht</span>
             </p>
             <p className="mt-2 text-[0.8125rem] text-forest-950/55">Kies je data om de totaalprijs te zien.</p>

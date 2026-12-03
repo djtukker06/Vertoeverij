@@ -17,7 +17,6 @@ const COLUMNS: { title: string; id?: string; links: FooterLink[] }[] = [
       { label: "Accommodatie", href: ROUTES.accommodation },
       { label: "Wellness", href: ROUTES.wellness },
       { label: "Omgeving", href: ROUTES.surroundings },
-      { label: "Boeken", href: ROUTES.availability },
       { label: "Reviews", href: ROUTES.reviews },
       { label: "Contact", href: ROUTES.contact },
     ],
