@@ -25,25 +25,25 @@ type Page = {
 const PAGES: Record<string, Page> = {
   [ROUTES.home]: {
     title: `${BRAND_NAME} | Bed & Wellness in Kloosterhaar`,
-    description: "Comfortabel vakantiehuis in het buitengebied van Kloosterhaar, met vrij uitzicht over de weilanden en een privé wellness.",
+    description: "Comfortabel appartement in het buitengebied van Kloosterhaar, met vrij uitzicht over de weilanden en een privé wellness.",
     render: () => <HomePage />,
   },
   [ROUTES.accommodation]: {
     title: `Accommodatie | ${BRAND_NAME}`,
-    description: "Kies het huis voor 2 of het huis voor 4 bij De Zandloper in Kloosterhaar. Eén huis, met één of twee slaapkamers en badkamers.",
+    description: "Kies het appartement voor 2 of het appartement voor 4 bij De Zandloper in Kloosterhaar. Eén appartement, met één of twee slaapkamers en badkamers.",
     render: () => <AccommodationPage />,
     key: "accommodatie",
     footer: false,
   },
   [ROUTES.stay2]: {
-    title: `Huis voor 2 | ${BRAND_NAME}`,
-    description: "Het huis voor 2 bij De Zandloper: één slaapkamer met eigen badkamer, woonkamer, keuken en terras voor jullie samen.",
+    title: `Appartement voor 2 | ${BRAND_NAME}`,
+    description: "Het appartement voor 2 bij De Zandloper: één slaapkamer met eigen badkamer, woonkamer, keuken en terras voor jullie samen.",
     render: () => <AccommodationPage stay={2} />,
     key: "accommodatie",
   },
   [ROUTES.stay4]: {
-    title: `Huis voor 4 | ${BRAND_NAME}`,
-    description: "Het huis voor 4 bij De Zandloper: twee slaapkamers, elk met eigen badkamer. Ook met 2 of 3 personen te boeken.",
+    title: `Appartement voor 4 | ${BRAND_NAME}`,
+    description: "Het appartement voor 4 bij De Zandloper: twee slaapkamers, elk met eigen badkamer. Ook met 2 of 3 personen te boeken.",
     render: () => <AccommodationPage stay={4} />,
     key: "accommodatie",
   },

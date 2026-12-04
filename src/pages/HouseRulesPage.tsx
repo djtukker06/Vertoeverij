@@ -23,10 +23,10 @@ const RULES: [string, string[]][] = [
   ],
   ["Leeftijd", ["De minimumleeftijd om in te checken is 23 jaar."]],
   [
-    "Huis voor 2 of 4",
+    "Appartement voor 2 of 4",
     [
-      "Je boekt het huis voor 2 (tweede slaapkamer en badkamer op slot) of het huis voor 4. Het is hetzelfde huis, dus er verblijft nooit iemand anders.",
-      "Met 3 personen, of met 2 die ieder een eigen slaapkamer willen, boek je het huis voor 4 met korting.",
+      "Je boekt het appartement voor 2 (tweede slaapkamer en badkamer op slot) of het appartement voor 4. Het is hetzelfde appartement, dus er verblijft nooit iemand anders.",
+      "Met 3 personen, of met 2 die ieder een eigen slaapkamer willen, boek je het appartement voor 4 met korting.",
     ],
   ],
   ["Honden", [`Honden zijn op verzoek welkom: ${formatEuro(RATES.petFirstNight)} de eerste nacht en ${formatEuro(RATES.petExtraNight)} per extra nacht, per hond.`]],

@@ -5,7 +5,7 @@ const a = (name: string) => asset(`/foto/accommodatie/${name}.webp`);
 // Inhoud uit de aangeleverde teksten en Booking.com. Foto's zijn de oude foto's van Booking.com.
 // TODO: klantdata. Vervangen door de nieuwe foto's van Marith (public/foto/accommodatie/).
 
-// Homepage: het huis in het algemeen, zonder de twee boekvormen te noemen. De keuze staat op /accommodatie.
+// Homepage: het appartement in het algemeen, zonder de twee boekvormen te noemen. De keuze staat op /accommodatie.
 export const HOUSE_FACTS: { value: string; label: string; note?: string }[] = [
   { value: "Max 4", label: "personen" },
   { value: "Eigen", label: "terras" },
@@ -14,7 +14,7 @@ export const HOUSE_FACTS: { value: string; label: string; note?: string }[] = [
 
 export type Room = { key: string; title: string; text: string; image: string; alt: string };
 
-// TODO: klantdata. Welke slaapkamer en badkamer bij het huis voor 2 horen is een aanname (slaapkamer-2 en
+// TODO: klantdata. Welke slaapkamer en badkamer bij het appartement voor 2 horen is een aanname (slaapkamer-2 en
 // badkamer-2); bevestigen met de eigenaar en vervangen door de nieuwe foto's.
 const LIVING: Room = {
   key: "woonkamer",
@@ -46,7 +46,7 @@ const BATHROOM: Room = {
   alt: "Badkamer met inloopdouche, wastafelmeubel en toilet",
 };
 
-/** Ruimtes van het huis voor 2. Ook de fotorij op de homepage: daar staan alleen foto's van het huis voor 2. */
+/** Ruimtes van het appartement voor 2. Ook de fotorij op de homepage: daar staan alleen foto's van het appartement voor 2. */
 export const ROOMS: Room[] = [LIVING, TERRACE, BEDROOM, BATHROOM];
 
 /** Ruimte op de pagina van een verblijf: foto, naam en wat je er vindt. */
@@ -64,10 +64,10 @@ const STAY_ROOMS_2: StayRoom[] = [
   { ...BATHROOM, items: BATH_ITEMS },
 ];
 
-/** Huis voor 4: dezelfde leefruimtes, plus de tweede slaapkamer en badkamer. */
+/** Appartement voor 4: dezelfde leefruimtes, plus de tweede slaapkamer en badkamer. */
 const STAY_ROOMS_4: StayRoom[] = [
   { ...LIVING, title: "Woonkamer en keuken", image: a("woonkamer-3"), alt: "Lichte woonkamer met bank, fauteuils, salontafel en een eiken buffetkast", items: LIVING_ITEMS },
-  { ...TERRACE, title: "Terras en tuin", image: a("terras-huis"), alt: "Het huis met het terras en de tuinset in de zon", items: TERRACE_ITEMS },
+  { ...TERRACE, title: "Terras en tuin", image: a("terras-huis"), alt: "Het terras met de tuinset in de zon, voor het appartement", items: TERRACE_ITEMS },
   { ...BEDROOM, key: "slaapkamer-1", title: "Eerste slaapkamer", items: ["Ruim tweepersoonsbed", "Eigen badkamer", "Kinderbedje op verzoek"] },
   {
     key: "slaapkamer-2",
@@ -80,7 +80,7 @@ const STAY_ROOMS_4: StayRoom[] = [
   { ...BATHROOM, title: "Twee badkamers", items: ["Bij elke slaapkamer een badkamer", "Inloopdouche en wastafel", "Toilet"] },
 ];
 
-// Eén huis, twee manieren van boeken. Bij het huis voor 2 zijn de tweede slaapkamer en badkamer op slot.
+// Eén appartement, twee manieren van boeken. Bij het appartement voor 2 zijn de tweede slaapkamer en badkamer op slot.
 // Beide delen één agenda en zijn dus nooit tegelijk te boeken. De keuze staat alleen op /accommodatie.
 export type StayOption = {
   stay: 2 | 4;
@@ -105,7 +105,7 @@ export type StayOption = {
 export const STAYS: Record<2 | 4, StayOption> = {
   2: {
     stay: 2,
-    title: "Huis voor 2",
+    title: "Appartement voor 2",
     audience: "Met z'n tweeën",
     lead: "Met z'n tweeën in alle rust. Woonkamer, keuken en terras zijn helemaal van jullie.",
     facts: [
@@ -118,13 +118,13 @@ export const STAYS: Record<2 | 4, StayOption> = {
     image: a("slaapkamer-1"),
     rooms: STAY_ROOMS_2,
     roomsTitle: "Wat je met z'n tweeën gebruikt",
-    roomsText: "De tweede slaapkamer en badkamer zijn op slot. Er verblijft verder niemand in het huis.",
+    roomsText: "De tweede slaapkamer en badkamer zijn op slot. Er verblijft verder niemand in het appartement.",
   },
   4: {
     stay: 4,
-    title: "Huis voor 4",
+    title: "Appartement voor 4",
     audience: "Met 3 of 4 personen",
-    lead: "Het hele huis open, voor gezin, vrienden of collega's. Ieder een eigen slaapkamer en badkamer.",
+    lead: "Het hele appartement open, voor gezin, vrienden of collega's. Ieder een eigen slaapkamer en badkamer.",
     facts: [
       { value: "2", label: "slaapkamers" },
       { value: "2", label: "badkamers" },
@@ -134,7 +134,7 @@ export const STAYS: Record<2 | 4, StayOption> = {
     noteShort: "Ook met 2 of 3 personen, met korting",
     image: a("terras-huis"),
     rooms: STAY_ROOMS_4,
-    roomsTitle: "Het hele huis is open",
+    roomsTitle: "Het hele appartement is open",
     roomsText: "Twee slaapkamers, elk met een eigen badkamer. Met 2 of 3 personen kan ook, met korting.",
   },
 };
@@ -159,7 +159,7 @@ export const AMENITIES: AmenityGroup[] = [
     title: "Buiten",
     items: ["Eigen terras", "Tuin met uitzicht over de weilanden", "Buitenhaard en barbecue", "Gratis parkeren"],
     image: a("terras-huis"),
-    alt: "Het huis met het terras en de tuinset in de zon",
+    alt: "Het terras met de tuinset in de zon, voor het appartement",
   },
   {
     title: "Wellness",
@@ -189,7 +189,9 @@ export const WELLNESS = {
     "De wellness is een fijne aanvulling op je verblijf, maar is ook los te boeken. Even ontspannen na een wandeling of fietstocht, of omdat je zin hebt in wat rust.",
     "Geen drukte, geen andere gasten. Een moment voor jezelf.",
   ],
-  // De drie onderdelen: elk met een eigen foto die de hele kaart vult zodra je het onderdeel kiest
+  // Staande foto bij het eerste onderdeel (sauna) in de wellness-sectie op home. TODO: klantdata, stockfoto.
+  tall: { image: asset("/foto/wellness/bank.webp"), alt: "Houten bank in de sauna, warm verlicht" },
+  // De drie onderdelen met elk een eigen foto (home en de fotokaart op /accommodatie)
   facts: [
     { value: "Sauna", label: "Opwarmen tussen het hout", image: asset("/foto/wellness/samen.webp"), alt: "Twee gasten in badjas in de sauna", position: "50% 25%" },
     { value: "Turks stoombad", label: "Zachte, vochtige warmte", image: asset("/foto/wellness/sauna-glas.webp"), alt: "Stoomruimte achter een glazen deur", position: "50% 50%" },

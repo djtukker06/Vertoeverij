@@ -41,9 +41,9 @@ function validate(d: Details): DetailErrors {
 export function BookingSection() {
   const reduce = useReducedMotion();
   const { stay, arrive, leave, adults, children, pets, wellness, step, setArrive, setLeave, setAdults, setChildren, setPets, setWellness, setStep } = useBooking();
-  // Het verblijf volgt de pagina (huis voor 2 of 4); het huis voor 2 is voor maximaal twee personen.
+  // Het verblijf volgt de pagina (appartement voor 2 of 4); het appartement voor 2 is voor maximaal twee personen.
   const maxGuests = stay === 2 ? STAY2_MAX : MAX_GUESTS;
-  const maxReason = stay === 2 ? `Het huis voor 2 is voor maximaal ${STAY2_MAX} personen` : `Het huis is geschikt voor maximaal ${MAX_GUESTS} personen`;
+  const maxReason = stay === 2 ? `Het appartement voor 2 is voor maximaal ${STAY2_MAX} personen` : `Het appartement is geschikt voor maximaal ${MAX_GUESTS} personen`;
   const [details, setDetails] = useState<Details>({ name: "", email: "", phone: "", note: "", agree: false });
   const [errors, setErrors] = useState<DetailErrors>({});
   const [sending, setSending] = useState(false);
@@ -349,7 +349,7 @@ function Panel({
   );
 }
 
-/** Uitleg in stap 2: met meer gasten naar het huis voor 4, korting bij minder gasten, of terug naar het huis voor 2. */
+/** Uitleg in stap 2: met meer gasten naar het appartement voor 4, korting bij minder gasten, of terug naar het appartement voor 2. */
 function StayNote({ stay, guests }: { stay: Stay; guests: number }) {
   const link = "font-medium text-forest-950 underline decoration-forest-950/25 underline-offset-4 hover:decoration-forest-950";
   if (stay === 2) {
@@ -357,7 +357,7 @@ function StayNote({ stay, guests }: { stay: Stay; guests: number }) {
       <p className="py-4 text-[0.8125rem] leading-[1.55] text-forest-950/60">
         Met 3 of 4 personen?{" "}
         <Link href={`${ROUTES.stay4}#${BOOKING_SECTION_ID}`} className={link}>
-          Bekijk het huis voor 4
+          Bekijk het appartement voor 4
         </Link>
         . Je data blijven staan.
       </p>
@@ -366,17 +366,17 @@ function StayNote({ stay, guests }: { stay: Stay; guests: number }) {
   const discount = Math.round(stay4Discount(guests) * 100);
   return (
     <div aria-live="polite" className="py-4 text-[0.8125rem] leading-[1.55] text-forest-950/70">
-      {discount > 0 && <p className="rounded-xl bg-forest-950/[0.04] p-3.5">Omdat jullie met {guests} zijn, krijg je {discount}% korting op het huis voor 4.</p>}
+      {discount > 0 && <p className="rounded-xl bg-forest-950/[0.04] p-3.5">Omdat jullie met {guests} zijn, krijg je {discount}% korting op het appartement voor 4.</p>}
       {guests <= STAY2_MAX && (
         <p className={`text-forest-950/60 ${discount > 0 ? "mt-2" : ""}`}>
           Geen tweede slaapkamer nodig?{" "}
           <Link href={`${ROUTES.stay2}#${BOOKING_SECTION_ID}`} className={link}>
-            Bekijk het huis voor 2
+            Bekijk het appartement voor 2
           </Link>
           . Je data blijven staan.
         </p>
       )}
-      {discount === 0 && guests > STAY2_MAX && <p className="text-forest-950/60">Het hele huis is voor jullie.</p>}
+      {discount === 0 && guests > STAY2_MAX && <p className="text-forest-950/60">Het hele appartement is voor jullie.</p>}
     </div>
   );
 }

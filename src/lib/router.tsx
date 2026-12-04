@@ -5,11 +5,11 @@ import { scrollToId, smoothScrollTo } from "./scroll";
 export const ROUTES = {
   home: "/",
   accommodation: "/accommodatie",
-  stay2: "/accommodatie/huis-voor-2",
-  stay4: "/accommodatie/huis-voor-4",
+  stay2: "/accommodatie/appartement-voor-2",
+  stay4: "/accommodatie/appartement-voor-4",
   wellness: "/#wellness",
   surroundings: "/#omgeving",
-  /** Boeken begint altijd met de keuze tussen het huis voor 2 en 4 */
+  /** Boeken begint altijd met de keuze tussen het appartement voor 2 en 4 */
   availability: "/accommodatie",
   reviews: "/#reviews",
   contact: "/#contact",
@@ -24,6 +24,9 @@ export const LEGACY_PATHS: Record<string, string> = {
   "/beschikbaarheid": ROUTES.availability,
   "/prijzen": ROUTES.availability,
   "/contact": ROUTES.contact,
+  // Het verblijf heette eerst "huis"; het is een appartement
+  "/accommodatie/huis-voor-2": ROUTES.stay2,
+  "/accommodatie/huis-voor-4": ROUTES.stay4,
 };
 
 type RouterValue = { path: string; navigate: (href: string) => void };

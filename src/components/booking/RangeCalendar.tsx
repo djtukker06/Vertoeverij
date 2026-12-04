@@ -10,6 +10,8 @@ type Props = {
   arrive: Date | null;
   leave: Date | null;
   onChange: (arrive: Date | null, leave: Date | null) => void;
+  /** Ruimere kalender voor een breed vlak (beschikbaarheid op home): meer lucht tussen de weken, grotere dagen */
+  roomy?: boolean;
 };
 
 /**
@@ -17,7 +19,7 @@ type Props = {
  * aankomst = minimaal MIN_NIGHTS vrije nachten, vertrek = na MIN_NIGHTS en uiterlijk op de wisseldag.
  * Toetsenbord: pijltjes per dag/week, PageUp/PageDown per maand, Enter of spatie kiest.
  */
-export function RangeCalendar({ arrive, leave, onChange }: Props) {
+export function RangeCalendar({ arrive, leave, onChange, roomy = false }: Props) {
   const today = startOfDay(new Date());
   const firstMonth = startOfMonth(today);
   const lastMonth = addMonths(firstMonth, MONTHS_AHEAD);
@@ -106,7 +108,7 @@ export function RangeCalendar({ arrive, leave, onChange }: Props) {
         </NavButton>
         <div className="grid flex-1 grid-cols-1 text-center md:grid-cols-2">
           {months.map((m) => (
-            <p key={m.getTime()} aria-live="polite" className="text-sm font-medium first-letter:uppercase">
+            <p key={m.getTime()} aria-live="polite" className={`text-sm font-medium first-letter:uppercase ${roomy ? "md:text-base" : ""}`}>
               {monthFmt.format(m)}
             </p>
           ))}
@@ -120,17 +122,17 @@ export function RangeCalendar({ arrive, leave, onChange }: Props) {
         </NavButton>
       </div>
 
-      <div ref={grid} onKeyDown={onKeyDown} onMouseLeave={() => setHover(null)} className="mt-4 grid grid-cols-1 gap-8 md:grid-cols-2">
+      <div ref={grid} onKeyDown={onKeyDown} onMouseLeave={() => setHover(null)} className={`mt-4 grid grid-cols-1 gap-8 md:grid-cols-2 ${roomy ? "md:mt-7 xl:gap-12" : ""}`}>
         {months.map((month) => (
           <div key={month.getTime()}>
             <div className="grid grid-cols-7 text-center text-xs text-forest-950/50" aria-hidden>
               {WEEKDAYS.map((d) => (
-                <span key={d} className="pb-2">
+                <span key={d} className={roomy ? "pb-2 md:pb-4" : "pb-2"}>
                   {d}
                 </span>
               ))}
             </div>
-            <div className="grid grid-cols-7 gap-y-1">
+            <div className={`grid grid-cols-7 gap-y-1 ${roomy ? "md:gap-y-3" : ""}`}>
               {monthCells(month).map((d, i) => {
                 if (!d) return <span key={`blank-${i}`} />;
                 const past = d < today;
@@ -179,7 +181,9 @@ export function RangeCalendar({ arrive, leave, onChange }: Props) {
                         setHover(d);
                       }}
                       className={[
-                        "grid size-11 place-items-center rounded-full text-sm tabular-nums transition-colors duration-150",
+                        // Vierkant en nooit breder dan de kolom, zodat een dag ook op een smal scherm rond blijft
+                        "grid aspect-square w-full max-w-11 place-items-center rounded-full text-sm tabular-nums transition-colors duration-150",
+                        roomy ? "xl:max-w-12 xl:text-[0.9375rem]" : "",
                         isArrive || isLeave
                           ? "bg-forest-950 font-medium text-bone"
                           : selectable

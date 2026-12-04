@@ -4,8 +4,32 @@ import type { Icon } from "@phosphor-icons/react";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
+// Een veld in de boekingsbalk is één klikbaar vlak op glas: label met icoon, daaronder de waarde.
 export const triggerClass =
-  "flex h-12 w-full cursor-pointer items-center justify-between gap-1.5 rounded-xl bg-forest-950/[0.06] px-3 text-left text-sm whitespace-nowrap sm:gap-2 sm:px-4 text-forest-950 transition-colors duration-200 hover:bg-forest-950/10 aria-expanded:bg-forest-950/10";
+  "flex min-h-16 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-bone transition-colors duration-200 hover:bg-bone/[0.08] focus-visible:outline-bone aria-expanded:bg-bone/[0.12] sm:px-4";
+
+/** Label (met icoon) boven de waarde, binnen de knop van het veld. */
+export function FieldText({
+  label,
+  labelId,
+  icon: FieldIcon,
+  children,
+}: {
+  label: string;
+  labelId: string;
+  icon: Icon;
+  children: ReactNode;
+}) {
+  return (
+    <span className="flex min-w-0 flex-col gap-1.5">
+      <span id={labelId} className="flex items-center gap-1.5 text-[0.8125rem] text-bone/70">
+        <FieldIcon size={16} aria-hidden className="shrink-0 text-pen" />
+        {label}
+      </span>
+      {children}
+    </span>
+  );
+}
 
 // Sluit bij klik of focus buiten het veld (Tab weg, ander veld aanklikken).
 export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, onClose: () => void) {
@@ -24,26 +48,16 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, open: boolean, on
 }
 
 export function FieldShell({
-  label,
-  labelId,
-  icon: FieldIcon,
   ref,
   className = "",
   children,
 }: {
-  label: string;
-  labelId: string;
-  icon: Icon;
   ref: Ref<HTMLDivElement>;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <div ref={ref} className={`relative flex flex-col gap-2 ${className}`}>
-      <span id={labelId} className="flex items-center gap-1.5 text-[0.8125rem] font-medium text-forest-950">
-        <FieldIcon size={16} aria-hidden className="text-forest-700" />
-        {label}
-      </span>
+    <div ref={ref} className={`relative ${className}`}>
       {children}
     </div>
   );

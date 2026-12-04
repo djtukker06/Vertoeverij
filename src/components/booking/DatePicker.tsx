@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { CaretDown, CaretLeft, CaretRight, type Icon } from "@phosphor-icons/react";
-import { FieldShell, Popover, triggerClass, useDismiss } from "./shared";
+import { FieldShell, FieldText, Popover, triggerClass, useDismiss } from "./shared";
 import { WEEKDAYS, addDays, addMonths, dayKey, longFmt, monthCells, monthFmt, sameDay, startOfDay, startOfMonth } from "../../lib/dates";
 
 const shortFmt = new Intl.DateTimeFormat("nl-NL", { weekday: "short", day: "numeric", month: "short" });
@@ -83,7 +83,7 @@ export function DatePicker({ label, icon, value, onChange, min, rangeStart, isUn
   const canGoBack = view > startOfMonth(min);
 
   return (
-    <FieldShell ref={wrap} label={label} labelId={`${id}-label`} icon={icon} className={className}>
+    <FieldShell ref={wrap} className={className}>
       <button
         ref={trigger}
         type="button"
@@ -93,7 +93,9 @@ export function DatePicker({ label, icon, value, onChange, min, rangeStart, isUn
         onClick={() => onOpenChange(!open)}
         className={triggerClass}
       >
-        <span className={`min-w-0 truncate ${value ? "" : "text-forest-950/60"}`}>{value ? shortFmt.format(value) : "Kies datum"}</span>
+        <FieldText label={label} labelId={`${id}-label`} icon={icon}>
+          <span className={`truncate text-sm ${value ? "font-medium" : "text-bone/75"}`}>{value ? shortFmt.format(value) : "Kies datum"}</span>
+        </FieldText>
         <CaretDown size={14} aria-hidden className={`shrink-0 opacity-60 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 

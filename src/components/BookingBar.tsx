@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import { CalendarBlank, CalendarCheck, UsersThree } from "@phosphor-icons/react";
+import { ArrowRight, CalendarBlank, CalendarCheck, UsersThree } from "@phosphor-icons/react";
 import { DatePicker } from "./booking/DatePicker";
 import { Select, type Option } from "./booking/Select";
 import { addDays, startOfDay } from "../lib/dates";
@@ -26,7 +26,7 @@ export function BookingBar() {
   }
 
   // Door naar boeken met alles al ingevuld: eerst het verblijf kiezen op /accommodatie (met 3 of 4 gasten
-  // direct het huis voor 4). Ontbreken de data, dan opent in de boekingssectie de kalender.
+  // direct het appartement voor 4). Ontbreken de data, dan opent in de boekingssectie de kalender.
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     goToBooking(arrive && leave ? 3 : 1);
@@ -36,9 +36,10 @@ export function BookingBar() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="rounded-[20px] bg-bone p-4 text-forest-950 shadow-[0_30px_80px_rgb(8_14_10/0.35)] md:p-5 [&_:focus-visible]:outline-forest-700"
+      className="glass-deep rounded-[20px] p-2 text-bone"
     >
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_1fr_auto] md:items-end md:gap-4">
+      {/* Eén strook glas: drie velden met een haarlijn ertussen, rechts de knop. Op mobiel 2 + 1 + knop. */}
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1 md:grid-cols-[1fr_1fr_1fr_auto] md:items-stretch md:gap-2">
         <DatePicker
           label="Aankomst"
           icon={CalendarBlank}
@@ -56,6 +57,7 @@ export function BookingBar() {
           popoverClass="left-0"
         />
         <DatePicker
+          className="border-l border-bone/15 pl-2"
           label="Vertrek"
           icon={CalendarCheck}
           value={leave}
@@ -69,7 +71,7 @@ export function BookingBar() {
           }}
           popoverClass="right-0 md:right-auto md:left-0"
         />
-        <div className="col-span-2 md:col-span-1">
+        <div className="col-span-2 border-t border-bone/15 pt-1 md:col-span-1 md:border-t-0 md:border-l md:pt-0 md:pl-2">
           <Select
             label="Gasten"
             icon={UsersThree}
@@ -83,9 +85,13 @@ export function BookingBar() {
         </div>
         <button
           type="submit"
-          className="col-span-2 inline-flex h-12 cursor-pointer md:col-span-1 items-center justify-center gap-2 rounded-xl bg-forest-950 px-7 text-sm font-medium whitespace-nowrap text-bone transition-[transform,background-color] duration-200 ease-(--ease-out-soft) hover:bg-forest-900 active:scale-[0.97]"
+          className="group col-span-2 mt-1 inline-flex min-h-13 cursor-pointer items-center justify-between gap-4 rounded-xl bg-bone py-2 pr-2 pl-5 text-sm font-medium whitespace-nowrap text-forest-950 transition-[transform,background-color] duration-200 ease-(--ease-out-soft) hover:bg-white focus-visible:outline-bone active:scale-[0.97] md:col-span-1 md:mt-0 md:pl-6"
         >
           {TEXT.heroCta}
+          {/* Zelfde pijlrondje als de knop in de hero, hier al ingekleurd: dit is de hoofdactie */}
+          <span className="inline-flex size-9 items-center justify-center rounded-full bg-forest-950 text-bone" aria-hidden>
+            <ArrowRight size={16} className="transition-transform duration-300 ease-(--ease-out-soft) group-hover:translate-x-0.5" />
+          </span>
         </button>
       </div>
     </form>

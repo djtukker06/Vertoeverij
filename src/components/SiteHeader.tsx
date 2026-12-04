@@ -15,11 +15,11 @@ export const NAV = [
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-/** Accommodatie is ook actief op de pagina's van het huis voor 2 en 4. */
+/** Accommodatie is ook actief op de pagina's van het appartement voor 2 en 4. */
 const isCurrent = (href: string, path: string) => href === path || (href === ROUTES.accommodation && path.startsWith(`${ROUTES.accommodation}/`));
 
 /**
- * "Boek je verblijf": staat de boekingssectie op deze pagina (huis voor 2 of 4), dan daarheen scrollen;
+ * "Boek je verblijf": staat de boekingssectie op deze pagina (appartement voor 2 of 4), dan daarheen scrollen;
  * anders gaat de link naar /accommodatie, waar je eerst het verblijf kiest.
  */
 function useBookClick() {
@@ -51,13 +51,9 @@ export function SiteHeader({ tone = "dark" }: { tone?: "dark" | "light" }) {
                   <Link
                     href={item.href}
                     aria-current={current ? "page" : undefined}
-                    className={`relative py-2 text-sm transition-colors duration-200 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:transition-transform after:duration-300 hover:after:scale-x-100 ${
-                      light ? "after:bg-forest-950 hover:text-forest-950" : "after:bg-bone hover:text-bone"
-                    } ${
-                      current
-                        ? `after:scale-x-100 ${light ? "text-forest-950" : "text-bone"}`
-                        : `after:scale-x-0 ${light ? "text-forest-950/65" : "text-bone/75"}`
-                    }`}
+                    className={`pen-link py-2 text-sm transition-colors duration-200 ${
+                      light ? "hover:text-forest-950" : "hover:text-bone"
+                    } ${current ? (light ? "text-forest-950" : "text-bone") : light ? "text-forest-950/65" : "text-bone/75"}`}
                   >
                     {item.label}
                   </Link>

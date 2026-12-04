@@ -6,11 +6,10 @@ import type { Room } from "../../lib/house";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-// Fotorij met ruimtes. Vanaf lg een raster: bij vijf ruimtes drie naast elkaar en twee breder eronder, bij vier
-// ruimtes twee keer twee breed. Onder lg een schuifrij (transform, geen scroll): pijlen, streepjes en vegen per
-// kaart. Geen eigen scrollvak, dus geen witte iOS-vervaging en niet verticaal te slepen; touch-pan-y laat de
+// Fotorij met ruimtes. Vanaf lg één strook (RoomsStrip): alle ruimtes naast elkaar, de gekozen ruimte staat open.
+// Onder lg een schuifrij (transform, geen scroll): pijlen, streepjes en vegen per kaart. Geen eigen scrollvak, dus geen witte iOS-vervaging en niet verticaal te slepen; touch-pan-y laat de
 // pagina gewoon scrollen. Staat binnen een sectie met de standaard zijmarge (px-[1.875rem] md:px-12).
-export function RoomsRow({ rooms, label = "Ruimtes in het huis" }: { rooms: Room[]; label?: string }) {
+export function RoomsRow({ rooms, label = "Ruimtes in het appartement" }: { rooms: Room[]; label?: string }) {
   const reduce = useReducedMotion();
   const calm = useMediaQuery("(max-width: 767.98px)"); // mobiel: alleen de kop animeert, de fotorij staat stil
   const carousel = useMediaQuery("(max-width: 1023.98px)"); // onder lg een schuifrij, daarboven een raster
@@ -135,9 +134,11 @@ export function RoomsRow({ rooms, label = "Ruimtes in het huis" }: { rooms: Room
   const isWide = (i: number) => !offset && i >= 3;
   const span = (i: number) => (offset ? (i === 0 || i === 3 ? "lg:col-span-7" : "lg:col-span-5") : isWide(i) ? "lg:col-span-6" : "lg:col-span-4");
 
+  if (!carousel) return <RoomsStrip rooms={rooms} label={label} />;
+
   return (
     <>
-      {/* Mobiel: één rij die je met pijlen, streepjes of een horizontale veeg bedient. Vanaf lg een raster. */}
+      {/* Mobiel: één rij die je met pijlen, streepjes of een horizontale veeg bedient. Vanaf lg een strook. */}
       <div
         ref={viewport}
         onTouchStart={onTouchStart}
@@ -191,6 +192,94 @@ export function RoomsRow({ rooms, label = "Ruimtes in het huis" }: { rooms: Room
         </NavButton>
       </div>
     </>
+  );
+}
+
+// De open ruimte is zoveel keer zo breed als een dichte
+const OPEN = 3.4;
+
+/**
+ * Strook vanaf lg: alle ruimtes naast elkaar in één blok. De ruimte waar je muis of focus op staat schuift open
+ * en toont haar tekst; onder de naam zet de pen een streepje. De foto zelf schaalt niet mee (vaste breedte,
+ * gecentreerd), het vlak geeft alleen meer of minder van de foto vrij.
+ */
+function RoomsStrip({ rooms, label }: { rooms: Room[]; label: string }) {
+  const reduce = useReducedMotion();
+  const [active, setActive] = useState(0);
+  // Breedte van de open ruimte als deel van de strook (container query), met een beetje marge
+  const photoWidth = `${(OPEN / (OPEN + rooms.length - 1)) * 100 + 1}cqw`;
+
+  return (
+    <motion.ul
+      aria-label={label}
+      {...(reduce
+        ? {}
+        : {
+            initial: { opacity: 0, y: 28 },
+            whileInView: { opacity: 1, y: 0 },
+            viewport: { once: true, amount: 0.2 },
+            transition: { duration: 0.9, ease, delay: 0.1 },
+          })}
+      className="mt-12 flex h-[clamp(24rem,36vw,31rem)] gap-3 [container-type:inline-size] xl:mt-14"
+    >
+      {rooms.map((room, i) => {
+        const on = i === active;
+        return (
+          <li
+            key={room.key}
+            style={{ flexGrow: on ? OPEN : 1 }}
+            className={`relative min-w-0 basis-0 overflow-hidden rounded-[20px] bg-forest-900 ${
+              reduce ? "" : "transition-[flex-grow] duration-700 ease-(--ease-out-soft)"
+            }`}
+          >
+            <button
+              type="button"
+              aria-pressed={on}
+              onPointerEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              onClick={() => setActive(i)}
+              className="absolute inset-0 block size-full cursor-pointer text-left text-bone focus-visible:outline-offset-[-4px] focus-visible:outline-bone"
+            >
+              <img
+                src={room.image}
+                alt={room.alt}
+                loading="lazy"
+                decoding="async"
+                style={{ width: photoWidth }}
+                className="absolute top-0 left-1/2 h-full max-w-none -translate-x-1/2 object-cover"
+              />
+              {/* Dichte ruimtes zijn iets gedimd; onderin altijd een verloop voor de naam */}
+              <span
+                aria-hidden
+                className={`absolute inset-0 bg-forest-950/35 transition-opacity duration-500 ${on ? "opacity-0" : "opacity-100"}`}
+              />
+              <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(12_20_15/0)_45%,rgb(12_20_15/0.78)_100%)]" />
+              <span className="absolute inset-x-0 bottom-0 block p-4 xl:p-5">
+                {/* Klein genoeg om ook in een dichte ruimte op 1024 px te passen ("Slaapkamer") */}
+                <span className="relative inline-block font-display text-lg leading-tight whitespace-nowrap xl:text-[1.375rem]">
+                  {room.title}
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 100 8"
+                    preserveAspectRatio="none"
+                    className="pen-mark pointer-events-none absolute -inset-x-1 top-full mt-0.5 h-2 w-[calc(100%+0.5rem)] overflow-visible"
+                  >
+                    <path d="M1 4.5 C 20 1.5 38 7 56 3.5 S 86 2 99 4.6" pathLength={1} />
+                  </svg>
+                </span>
+                <span
+                  className={`mt-3 block w-[19rem] text-[0.8125rem] leading-[1.55] text-bone/85 transition-opacity ${
+                    on ? "opacity-100 delay-200 duration-500" : "opacity-0 duration-150"
+                  }`}
+                >
+                  {room.text}
+                </span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </motion.ul>
   );
 }
 

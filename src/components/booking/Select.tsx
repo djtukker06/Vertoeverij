@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { CaretDown, Check, type Icon } from "@phosphor-icons/react";
-import { FieldShell, Popover, triggerClass, useDismiss } from "./shared";
+import { FieldShell, FieldText, Popover, triggerClass, useDismiss } from "./shared";
 
 export type Option<T extends string> = { value: T; label: string };
 
@@ -61,7 +61,7 @@ export function Select<T extends string>({ label, icon, options, value, onChange
   }
 
   return (
-    <FieldShell ref={wrap} label={label} labelId={`${id}-label`} icon={icon} className={className}>
+    <FieldShell ref={wrap} className={className}>
       <button
         ref={trigger}
         type="button"
@@ -77,7 +77,9 @@ export function Select<T extends string>({ label, icon, options, value, onChange
         }}
         className={triggerClass}
       >
-        <span id={`${id}-value`} className="min-w-0 truncate">{current?.label}</span>
+        <FieldText label={label} labelId={`${id}-label`} icon={icon}>
+          <span id={`${id}-value`} className="truncate text-sm font-medium">{current?.label}</span>
+        </FieldText>
         <CaretDown size={14} aria-hidden className={`shrink-0 opacity-60 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 

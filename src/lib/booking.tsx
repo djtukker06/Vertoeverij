@@ -9,9 +9,9 @@ export type BookingStep = 1 | 2 | 3;
 
 // Maximaal vier personen (twee slaapkamers). Huisdieren op verzoek, maximaal één. TODO: klantdata, bevestigen.
 export const MAX_GUESTS = CONFIG.maxGuests ?? 4;
-/** Het huis voor 2 is voor maximaal twee personen; met meer gasten is het altijd het huis voor 4. */
+/** Het appartement voor 2 is voor maximaal twee personen; met meer gasten is het altijd het appartement voor 4. */
 export const STAY2_MAX = 2;
-export const STAY_LABEL: Record<Stay, string> = { 2: "Huis voor 2", 4: "Huis voor 4" };
+export const STAY_LABEL: Record<Stay, string> = { 2: "Appartement voor 2", 4: "Appartement voor 4" };
 export const MAX_PETS = CONFIG.maxPets ?? 1;
 export const BOOKING_SECTION_ID = "boeken";
 
@@ -29,7 +29,7 @@ type BookingContextValue = {
   open: FieldKey | null;
   /** Actieve stap in de boekingssectie */
   step: BookingStep;
-  /** Kiest het verblijf; bij het huis voor 2 gaat het gezelschap terug naar maximaal twee personen */
+  /** Kiest het verblijf; bij het appartement voor 2 gaat het gezelschap terug naar maximaal twee personen */
   setStay: (stay: Stay) => void;
   setArrive: (d: Date | null) => void;
   setLeave: (d: Date | null) => void;
@@ -65,7 +65,7 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
     setAdultsState(a);
     setChildrenState(c);
   }, []);
-  // Het huis voor 2 is voor maximaal twee personen: een groter gezelschap gaat terug naar twee.
+  // Het appartement voor 2 is voor maximaal twee personen: een groter gezelschap gaat terug naar twee.
   const setStay = useCallback(
     (next: Stay) => {
       setStayState(next);
@@ -84,9 +84,9 @@ export function BookingProvider({ children: content }: { children: ReactNode }) 
     (next: BookingStep) => {
       setOpen(null);
       setStep(next);
-      // De boekingssectie staat op de pagina's van het huis voor 2 en 4: daar na de render scrollen, zodat de
+      // De boekingssectie staat op de pagina's van het appartement voor 2 en 4: daar na de render scrollen, zodat de
       // juiste stap al open staat. Vanaf elke andere pagina eerst het verblijf kiezen; met meer dan twee gasten
-      // kan alleen het huis voor 4, dus dan direct daarheen. Data en gezelschap blijven bewaard.
+      // kan alleen het appartement voor 4, dus dan direct daarheen. Data en gezelschap blijven bewaard.
       if (document.getElementById(BOOKING_SECTION_ID)) window.setTimeout(() => scrollToId(BOOKING_SECTION_ID), 30);
       else navigate(guests > STAY2_MAX ? `${ROUTES.stay4}#${BOOKING_SECTION_ID}` : ROUTES.accommodation);
     },

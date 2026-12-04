@@ -28,12 +28,12 @@ const fromRate = (stay: Stay) => (stay === 2 ? lowestRate : Math.round(lowestRat
 type PanelMode = "choice" | "active" | "hidden";
 
 /**
- * Accommodatie. Zonder keuze (/accommodatie): een schermvullend split-screen, links het huis voor 2, rechts het
- * huis voor 4, elk een foto tot aan de rand met de naam, de kerncijfers en een knop. De helft waar je op staat
- * wordt iets breder en de andere dimt. Na de keuze (/accommodatie/huis-voor-2 of -4) blijft dezelfde pagina
+ * Accommodatie. Zonder keuze (/accommodatie): een schermvullend split-screen, links het appartement voor 2, rechts het
+ * appartement voor 4, elk een foto tot aan de rand met de naam, de kerncijfers en een knop. De helft waar je op staat
+ * wordt iets breder en de andere dimt. Na de keuze (/accommodatie/appartement-voor-2 of -4) blijft dezelfde pagina
  * staan: de gekozen helft schuift open tot paginakop (zoals de home-hero), de andere klapt dicht, en eronder
  * verschijnen de ruimtes, wat erbij zit, de boekingssectie van dat verblijf en als laatste het andere verblijf.
- * Het is één huis met één agenda; bij het huis voor 2 zijn de tweede slaapkamer en badkamer op slot.
+ * Het is één appartement met één agenda; bij het appartement voor 2 zijn de tweede slaapkamer en badkamer op slot.
  */
 export function AccommodationPage({ stay }: { stay?: Stay }) {
   const { setStay, arrive, leave } = useBooking();
@@ -72,7 +72,7 @@ export function AccommodationPage({ stay }: { stay?: Stay }) {
             className={`px-[1.875rem] pt-5 text-center transition-opacity duration-500 motion-reduce:transition-none md:pt-6 ${chosen ? "opacity-0" : ""}`}
           >
             <Heading className="font-display text-[clamp(1.625rem,2.8vw,2.375rem)] leading-[1.1] font-medium tracking-[-0.035em]">Kies je verblijf</Heading>
-            <p className="mt-1.5 hidden text-sm text-bone/75 md:block">Eén huis, twee manieren om te verblijven.</p>
+            <p className="mt-1.5 hidden text-sm text-bone/75 md:block">Eén appartement, twee manieren om te verblijven.</p>
           </div>
         </div>
 
@@ -217,7 +217,7 @@ function StayPanel({
             <motion.p {...rise(0)} className="hidden text-[0.8125rem] font-medium text-bone/80 md:block">
               {option.audience}
             </motion.p>
-            <motion.h2 {...rise(0)} id={`verblijf-${option.stay}`} className="mt-1.5 font-display text-[clamp(2.5rem,5.6vw,5rem)] leading-[0.98] font-medium tracking-[-0.035em] md:mt-2">
+            <motion.h2 {...rise(0)} id={`verblijf-${option.stay}`} className="mt-1.5 font-display text-[length:min(2.5rem,calc((100vw-3.75rem)/9.7))] leading-[0.98] font-medium tracking-[-0.035em] max-md:whitespace-nowrap md:mt-2 md:text-[clamp(2.5rem,5.6vw,5rem)]">
               {option.title}
             </motion.h2>
             <motion.p {...rise(1)} className="mt-3 hidden max-w-[44ch] text-sm leading-[1.65] text-bone/85 md:block lg:min-h-[3.3em]">
@@ -225,24 +225,26 @@ function StayPanel({
             </motion.p>
 
             {/* Alles wat je nodig hebt om te kiezen in één strook: kamers, personen en de prijs.
+                Smal (telefoon en een halve pagina tot xl): krappe marges en het korte prijslabel, onder 360px ook een kleinere
+                letter, anders loopt de prijs uit de strook.
                 Geen transform op dit blok en het blok eronder: dat zou het klikvlak van de link (after) beperken. */}
             <motion.dl
               {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 1, ease, delay: first ? 0.45 : 0.53 } })}
               className="mt-4 grid max-w-[34rem] grid-cols-[1fr_1fr_1fr_1.5fr] rounded-2xl md:max-lg:grid-cols-2 border border-bone/20 bg-forest-950/45 md:mt-7"
             >
               {[...option.facts, { value: formatEuro(fromRate(option.stay)), label: "vanaf, per nacht", short: "vanaf p.n." }].map((f, i) => (
-                <div key={f.label} className={`flex flex-col-reverse gap-1 px-2.5 py-2.5 md:px-4 md:py-4 lg:px-5 ${STRIP_BORDERS[i] ?? ""}`}>
-                  <dt className="text-[0.6875rem] leading-tight whitespace-nowrap text-bone/75 md:text-[0.8125rem]">
+                <div key={f.label} className={`flex flex-col-reverse gap-1 px-2 py-2.5 max-[359px]:px-1 md:px-4 md:py-4 lg:px-3 xl:px-5 ${STRIP_BORDERS[i] ?? ""}`}>
+                  <dt className="text-[0.6875rem] leading-tight whitespace-nowrap text-bone/75 max-[359px]:text-[0.625rem] md:text-[0.8125rem]">
                     {"short" in f ? (
                       <>
-                        <span className="lg:hidden">{f.short}</span>
-                        <span className="hidden lg:inline">{f.label}</span>
+                        <span className="xl:hidden">{f.short}</span>
+                        <span className="hidden xl:inline">{f.label}</span>
                       </>
                     ) : (
                       f.label
                     )}
                   </dt>
-                  <dd className="text-[clamp(1.375rem,2.4vw,2rem)] leading-none font-light tracking-[-0.02em] whitespace-nowrap tabular-nums">{f.value}</dd>
+                  <dd className="text-[clamp(1.25rem,2.4vw,2rem)] leading-none font-light tracking-[-0.02em] whitespace-nowrap tabular-nums max-[359px]:text-lg">{f.value}</dd>
                 </div>
               ))}
             </motion.dl>
@@ -339,7 +341,7 @@ function StayDetail({ option }: { option: StayOption }) {
       <div ref={content}>
         <section id="ruimtes" aria-labelledby="ruimtes-titel" className="relative isolate overflow-hidden px-[1.875rem] hl-sy text-forest-950 md:px-12">
           <div className="hl-wrap">
-            <SectionHeading align="center" id="ruimtes-titel" eyebrow={`Het ${option.title.toLowerCase()}`} title={option.roomsTitle} watermark={option.title} />
+            <SectionHeading align="center" id="ruimtes-titel" eyebrow={`Het ${option.title.toLowerCase()}`} title={option.roomsTitle} watermark={`Voor ${option.stay}`} />
             {/* De ene regel die dit verblijf van het andere onderscheidt, direct onder de kop */}
             <motion.p {...reveal(0.08, 0.6)} className="mx-auto mt-5 flex w-fit max-w-full items-start gap-2.5 rounded-2xl border border-forest-950/10 bg-[var(--panel)] px-4 py-3 text-sm leading-[1.55] text-forest-950/75 md:items-center md:rounded-full md:px-5">
               <NoteIcon size={17} aria-hidden className="mt-0.5 shrink-0 text-forest-700 md:mt-0" />
